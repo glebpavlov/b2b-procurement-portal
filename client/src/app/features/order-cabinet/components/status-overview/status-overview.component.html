@@ -1,0 +1,67 @@
+<section class="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]" aria-labelledby="processing-title">
+  <div
+    class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 sm:p-5"
+    data-testid="processing-overview"
+  >
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 id="processing-title" class="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {{ i18n.t('processing.title') }}
+      </h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">{{ i18n.t('processing.subtitle') }}</p>
+    </div>
+
+    <ol
+      class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-4 sm:gap-3"
+      [attr.aria-label]="i18n.t('processing.timelineAria')"
+    >
+      @for (step of steps(); track step.status) {
+        <li
+          class="flex min-w-0 gap-3 sm:flex-col sm:gap-2.5"
+          [attr.data-testid]="'processing-step-' + step.status"
+          [attr.data-step-state]="step.state"
+          [attr.aria-current]="step.state === 'current' ? 'step' : null"
+        >
+          <div class="flex items-center gap-1.5 sm:w-full">
+            <span
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold"
+              [ngClass]="circleClasses(step.state)"
+            >
+              @if (step.state === 'completed') {
+                <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 10.5l3.2 3.2L15 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              } @else {
+                {{ step.index + 1 }}
+              }
+            </span>
+            @if (!isLastStep(step)) {
+              <span
+                class="hidden h-0.5 flex-1 rounded-full sm:block"
+                [ngClass]="connectorClasses(step.state)"
+                aria-hidden="true"
+              ></span>
+            }
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-xs font-medium" [ngClass]="stateLabelClasses(step.state)">
+              {{ i18n.t(stepStateLabelKey(step.state)) }}
+            </p>
+            <p class="mt-0.5 text-sm font-semibold leading-5" [ngClass]="titleClasses(step.state)">
+              {{ i18n.t(stepTitleKey(step.status)) }}
+            </p>
+            <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+              {{ i18n.t(stepDescriptionKey(step.status)) }}
+            </p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <app-payment-status-card
+    [paymentStatus]="order().paymentStatus"
+    [matchedCount]="order().processedCount"
+    [totalCount]="order().totalCount"
+  />
+</section>

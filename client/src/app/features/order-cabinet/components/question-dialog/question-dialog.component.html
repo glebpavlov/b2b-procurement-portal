@@ -1,0 +1,55 @@
+<app-modal-dialog
+  [title]="i18n.t('questionModal.title')"
+  [closeLabel]="i18n.t('common.close')"
+  (closed)="cancel()"
+>
+  <p class="text-sm leading-6 text-slate-700 dark:text-slate-300">
+    {{ i18n.t('questionModal.description') }}
+  </p>
+
+  <div class="mt-4">
+    <label for="manager-question" class="block text-sm font-medium text-slate-800 dark:text-slate-200">
+      {{ i18n.t('questionModal.label') }}
+    </label>
+    <textarea
+      id="manager-question"
+      rows="4"
+      class="mt-1.5 block w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
+      [class]="
+        showError()
+          ? 'border-red-400 focus:border-red-500 dark:border-red-700'
+          : 'border-slate-300 focus:border-slate-500 dark:border-slate-700 dark:focus:border-slate-500'
+      "
+      [placeholder]="i18n.t('questionModal.placeholder')"
+      [attr.aria-invalid]="showError()"
+      [attr.aria-describedby]="showError() ? 'manager-question-error' : null"
+      [value]="message()"
+      data-testid="question-input"
+      (input)="onMessageInput($event)"
+    ></textarea>
+    @if (showError()) {
+      <p id="manager-question-error" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400" role="alert" data-testid="question-error">
+        {{ i18n.t('questionModal.emptyError') }}
+      </p>
+    }
+  </div>
+
+  <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button
+      type="button"
+      class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+      data-testid="question-cancel"
+      (click)="cancel()"
+    >
+      {{ i18n.t('questionModal.cancel') }}
+    </button>
+    <button
+      type="button"
+      class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+      data-testid="question-submit"
+      (click)="submit()"
+    >
+      {{ i18n.t('questionModal.submit') }}
+    </button>
+  </div>
+</app-modal-dialog>

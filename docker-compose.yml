@@ -1,0 +1,10 @@
+services:
+  cabinet:
+    build: .
+    restart: unless-stopped
+    ports:
+      # EN: Expose only on the host loopback; host Nginx proxies to this port. | RU: Публикуем только на loopback хоста; Nginx на хосте проксирует на этот порт.
+      - "127.0.0.1:3001:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"

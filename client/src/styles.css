@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* EN: Class-based dark mode controlled by the .dark class on <html>. | RU: Классовый тёмный режим, управляемый классом .dark на <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* EN: Uniform cross-script sans stack and fixed root metrics prevent Firefox from swapping Cyrillic/Latin fallback fonts (and changing x-height or text size) when html lang changes between ru and en. | RU: Единый кросс-скриптовый sans-стек и фиксированные метрики корня не дают Firefox подменять fallback-шрифты для кириллицы/латиницы (и менять x-height или размер текста) при смене html lang между ru и en. */
+html {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-optical-sizing: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-optical-sizing: inherit;
+}

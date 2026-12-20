@@ -1,0 +1,25 @@
+# EN: Keep the build context small; dependencies and previous build artifacts are recreated inside the image. | RU: Уменьшаем контекст сборки; зависимости и прежние артефакты пересоздаются внутри образа.
+node_modules
+**/node_modules
+
+.git
+.gitignore
+
+dist
+**/dist
+
+coverage
+.angular
+*.tsbuildinfo
+
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+.env
+.env.*
+!.env.example
+
+.DS_Store

@@ -1,0 +1,270 @@
+<section
+  class="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/70"
+  aria-labelledby="items-title"
+  data-testid="order-items"
+>
+  <div class="border-b border-slate-100 p-4 dark:border-slate-800 sm:p-5">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 id="items-title" class="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {{ i18n.t('items.title') }}
+      </h2>
+      <p class="text-xs tabular-nums text-slate-500 dark:text-slate-400" data-testid="items-count">
+        {{ i18n.t('items.countLabel', { shown: filteredItems().length, total: items().length }) }}
+      </p>
+    </div>
+
+    @if (i18n.locale() === 'en') {
+      <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+        {{ i18n.t('items.russianDataNote') }}
+      </p>
+    }
+
+    <div class="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="min-w-0 flex-1 lg:max-w-md">
+        <label for="items-search" class="sr-only">{{ i18n.t('items.searchLabel') }}</label>
+        <div class="relative">
+          <svg
+            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+          </svg>
+          <input
+            id="items-search"
+            type="search"
+            autocomplete="off"
+            class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-500"
+            [value]="query()"
+            [placeholder]="i18n.t('items.searchPlaceholder')"
+            data-testid="items-search"
+            (input)="onSearchInput($event)"
+          />
+        </div>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-1.5"
+        role="group"
+        [attr.aria-label]="i18n.t('items.filterLabel')"
+      >
+        @for (filter of filterOptions; track filter) {
+          <button
+            type="button"
+            [ngClass]="filterTabClasses(filter)"
+            [attr.aria-pressed]="statusFilter() === filter"
+            [attr.data-testid]="'items-filter-' + filter"
+            (click)="setStatusFilter(filter)"
+          >
+            <span>{{ i18n.t(filterLabelKey(filter)) }}</span>
+            <span class="tabular-nums opacity-70" data-testid="filter-count">{{ countFor(filter) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (filteredItems().length === 0) {
+    <div class="flex flex-col items-center px-4 py-12 text-center" data-testid="items-empty">
+      <div
+        class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+        aria-hidden="true"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+        </svg>
+      </div>
+      <h3 class="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+        {{ i18n.t('items.emptyTitle') }}
+      </h3>
+      <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+        {{ i18n.t('items.emptyDescription') }}
+      </p>
+      <button
+        type="button"
+        class="mt-4 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+        data-testid="items-reset-filters"
+        (click)="resetFilters()"
+      >
+        {{ i18n.t('items.resetFilters') }}
+      </button>
+    </div>
+  } @else {
+    <!-- EN: Desktop table (lg and above) with clear customer-request vs supplier-offer columns. | RU: Таблица для десктопа (lg и выше) с явным сопоставлением запроса и предложения поставщика. -->
+    <div class="hidden lg:block">
+      <table class="w-full table-fixed border-collapse text-left text-sm">
+        <caption class="sr-only">{{ i18n.t('items.tableCaption') }}</caption>
+        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+          <tr>
+            <th scope="col" class="w-[22%] px-3 py-2.5 font-semibold">{{ i18n.t('items.col.customer') }}</th>
+            <th scope="col" class="w-[23%] px-3 py-2.5 font-semibold">{{ i18n.t('items.col.supplier') }}</th>
+            <th scope="col" class="w-[8%] px-2 py-2.5 font-semibold">{{ i18n.t('items.col.quantity') }}</th>
+            <th scope="col" class="w-[11%] px-2 py-2.5 text-right font-semibold">{{ i18n.t('items.col.unitPrice') }}</th>
+            <th scope="col" class="w-[11%] px-2 py-2.5 text-right font-semibold">{{ i18n.t('items.col.total') }}</th>
+            <th scope="col" class="w-[12%] px-2 py-2.5 font-semibold">{{ i18n.t('items.col.eta') }}</th>
+            <th
+              scope="col"
+              class="w-[13%] min-w-[8.75rem] whitespace-nowrap py-2.5 pl-1 pr-3 text-right font-semibold"
+              data-testid="status-col-header"
+            >
+              {{ i18n.t('items.col.status') }}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          @for (item of filteredItems(); track item.id) {
+            <tr [ngClass]="rowClasses(item)" [attr.data-testid]="'item-row-' + item.id">
+              <td class="px-3 py-3.5 align-top">
+                <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                  {{ i18n.t('items.customerCaption') }}
+                </p>
+                <p class="mt-1 break-words text-sm leading-5 text-slate-900 dark:text-slate-100">
+                  {{ item.clientName }}
+                </p>
+              </td>
+              <td class="px-3 py-3.5 align-top">
+                @if (isPending(item)) {
+                  <p class="text-xs font-medium leading-5 text-amber-800 dark:text-amber-300">
+                    {{ i18n.t('items.pendingOffer') }}
+                  </p>
+                } @else {
+                  <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                    {{ i18n.t('items.supplierCaption') }}
+                  </p>
+                  <p class="mt-1 break-words text-sm font-medium leading-5 text-slate-900 dark:text-slate-100">
+                    {{ item.supplierName }}
+                  </p>
+                  <p class="mt-1 inline-flex rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {{ i18n.t('items.skuLabel') }}: {{ item.supplierSku }}
+                  </p>
+                }
+              </td>
+              <td class="px-2 py-3.5 align-top text-sm tabular-nums text-slate-700 dark:text-slate-300">
+                {{ quantityDisplay(item) }}
+              </td>
+              <td class="px-2 py-3.5 align-top text-right text-sm tabular-nums text-slate-700 dark:text-slate-300">
+                {{ unitPriceDisplay(item) }}
+              </td>
+              <td class="px-2 py-3.5 align-top text-right">
+                <p class="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  {{ lineTotalDisplay(item) }}
+                </p>
+                @if (isPending(item)) {
+                  <p class="mt-1 text-[11px] leading-4 text-amber-800 dark:text-amber-300">
+                    {{ i18n.t('items.pendingNotIncluded') }}
+                  </p>
+                }
+              </td>
+              <td class="px-2 py-3.5 align-top text-xs leading-5 text-slate-600 dark:text-slate-400">
+                {{ etaDisplay(item) }}
+              </td>
+              <td class="w-[13%] min-w-[8.75rem] py-3.5 pl-1 pr-3 align-top text-right">
+                <span
+                  class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-semibold leading-4"
+                  [ngClass]="statusBadgeClasses(item.status)"
+                  [attr.data-testid]="'item-status-' + item.id"
+                >
+                  <span class="h-1.5 w-1.5 shrink-0 rounded-full" [ngClass]="statusDotClasses(item.status)" aria-hidden="true"></span>
+                  {{ i18n.t(statusLabelKey(item.status)) }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- EN: Mobile and tablet cards (< lg) keep long product names readable at 375px. | RU: Карточки для мобильных и планшетов (< lg) сохраняют читаемость длинных названий на 375px. -->
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800 lg:hidden">
+      @for (item of filteredItems(); track item.id) {
+        <li class="p-4 sm:p-5" [attr.data-testid]="'item-card-' + item.id">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-medium text-slate-400 dark:text-slate-500">#{{ item.id }}</span>
+            <span
+              class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-semibold leading-4"
+              [ngClass]="statusBadgeClasses(item.status)"
+              [attr.data-testid]="'item-card-status-' + item.id"
+            >
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full" [ngClass]="statusDotClasses(item.status)" aria-hidden="true"></span>
+              {{ i18n.t(statusLabelKey(item.status)) }}
+            </span>
+          </div>
+
+          <div class="mt-3">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {{ i18n.t('items.customerCaption') }}
+            </p>
+            <p class="mt-1 break-words text-sm leading-5 text-slate-900 dark:text-slate-100">
+              {{ item.clientName }}
+            </p>
+          </div>
+
+          <div
+            class="mt-3 rounded-lg border p-3"
+            [ngClass]="
+              isPending(item)
+                ? 'border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/20'
+                : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50'
+            "
+          >
+            @if (isPending(item)) {
+              <p class="text-xs font-medium leading-5 text-amber-900 dark:text-amber-200">
+                {{ i18n.t('items.pendingOffer') }} · {{ i18n.t('items.pendingNotIncluded') }}
+              </p>
+            } @else {
+              <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                {{ i18n.t('items.supplierCaption') }}
+              </p>
+              <p class="mt-1 break-words text-sm font-medium leading-5 text-slate-900 dark:text-slate-100">
+                {{ item.supplierName }}
+              </p>
+              <p class="mt-1.5 inline-flex rounded bg-white px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
+                {{ i18n.t('items.skuLabel') }}: {{ item.supplierSku }}
+              </p>
+            }
+          </div>
+
+          <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <div class="min-w-0">
+              <dt class="text-[11px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                {{ i18n.t('items.mobile.quantity') }}
+              </dt>
+              <dd class="mt-0.5 break-words tabular-nums text-slate-800 dark:text-slate-200">
+                {{ quantityDisplay(item) }}
+              </dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-[11px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                {{ i18n.t('items.mobile.unitPrice') }}
+              </dt>
+              <dd class="mt-0.5 break-words tabular-nums text-slate-800 dark:text-slate-200">
+                {{ unitPriceDisplay(item) }}
+              </dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-[11px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                {{ i18n.t('items.mobile.total') }}
+              </dt>
+              <dd class="mt-0.5 break-words font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                {{ lineTotalDisplay(item) }}
+              </dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-[11px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                {{ i18n.t('items.mobile.eta') }}
+              </dt>
+              <dd class="mt-0.5 break-words text-slate-800 dark:text-slate-200">
+                {{ etaDisplay(item) }}
+              </dd>
+            </div>
+          </dl>
+        </li>
+      }
+    </ul>
+  }
+</section>

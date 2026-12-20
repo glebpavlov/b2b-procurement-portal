@@ -1,0 +1,30 @@
+<section
+  class="flex h-full flex-col rounded-xl border p-4 shadow-sm sm:p-5"
+  [ngClass]="tone().card"
+  aria-labelledby="payment-status-title"
+  data-testid="payment-status-card"
+>
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        {{ i18n.t('payment.title') }}
+      </p>
+      <h2 id="payment-status-title" class="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
+        {{ title() }}
+      </h2>
+    </div>
+    <span
+      class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold"
+      [ngClass]="tone().badge"
+      data-testid="payment-status-badge"
+    >
+      <span class="h-1.5 w-1.5 rounded-full" [ngClass]="tone().dot" aria-hidden="true"></span>
+      {{ title() }}
+    </span>
+  </div>
+
+  <p class="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">{{ description() }}</p>
+  <p class="mt-auto pt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
+    {{ i18n.t('payment.independentNote') }}
+  </p>
+</section>

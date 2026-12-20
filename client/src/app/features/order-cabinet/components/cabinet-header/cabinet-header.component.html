@@ -1,0 +1,108 @@
+<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
+    <div class="flex min-w-0 items-center gap-3">
+      <div
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+        aria-hidden="true"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M5 3.5h7l3 3v10H5v-13Z" stroke-linejoin="round" />
+          <path d="M12 3.5v3h3M7.5 10h5M7.5 13h3.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+          {{ i18n.t('app.subtitle') }}
+        </p>
+        <p class="truncate text-base font-semibold text-slate-900 dark:text-slate-100">
+          {{ i18n.t('app.title') }}
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-900"
+    >
+      <span class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        {{ i18n.t('header.orderLabel') }}
+      </span>
+      <span
+        class="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100"
+        data-testid="order-number"
+      >
+        #{{ orderNumber() ?? '—' }}
+      </span>
+      <button
+        type="button"
+        class="rounded p-1 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        [disabled]="orderNumber() === null"
+        [attr.aria-label]="i18n.t('header.copyAria')"
+        [attr.title]="i18n.t('header.copyAria')"
+        data-testid="copy-order-number"
+        (click)="requestCopy()"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="7" y="7" width="8" height="9" rx="1.5" />
+          <path d="M5 13V5.5A1.5 1.5 0 0 1 6.5 4h6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <div
+        class="inline-flex items-center rounded-lg border border-slate-200 p-0.5 dark:border-slate-700"
+        role="group"
+        [attr.aria-label]="i18n.t('header.languageAria')"
+      >
+        @for (localeDef of i18n.locales; track localeDef.code) {
+          <button
+            type="button"
+            class="rounded-md px-2 py-1 text-xs font-semibold transition-colors"
+            [ngClass]="languageButtonClasses(localeDef.code)"
+            [attr.aria-pressed]="i18n.locale() === localeDef.code"
+            [attr.data-testid]="'locale-' + localeDef.code"
+            (click)="setLocale(localeDef.code)"
+          >
+            {{ localeDef.label }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
+        [attr.aria-label]="i18n.t('header.themeToggleAria')"
+        data-testid="theme-toggle"
+        (click)="toggleTheme()"
+      >
+        <span
+          class="h-2 w-2 rounded-full"
+          [ngClass]="themeService.isDark() ? 'bg-indigo-400' : 'bg-amber-400'"
+          aria-hidden="true"
+        ></span>
+        {{ themeService.isDark() ? i18n.t('theme.dark') : i18n.t('theme.light') }}
+      </button>
+
+      <button
+        type="button"
+        class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 underline-offset-2 transition-colors hover:text-slate-900 hover:underline dark:text-slate-400 dark:hover:text-slate-100"
+        data-testid="reset-demo"
+        (click)="requestReset()"
+      >
+        {{ i18n.t('header.resetDemo') }}
+      </button>
+    </div>
+  </div>
+
+  <div class="border-t border-amber-200/70 bg-amber-50/70 dark:border-amber-900/50 dark:bg-amber-950/30">
+    <div
+      class="mx-auto flex max-w-7xl items-start gap-2 px-4 py-1.5 text-xs text-amber-900 dark:text-amber-200 sm:px-6 lg:px-8"
+    >
+      <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M10 9v4.5M10 6.5v.5" stroke-linecap="round" />
+      </svg>
+      <p class="min-w-0 break-words">{{ i18n.t('header.trainingBadge') }}</p>
+    </div>
+  </div>
+</header>

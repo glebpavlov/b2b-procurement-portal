@@ -1,0 +1,40 @@
+<app-modal-dialog
+  [title]="i18n.t('confirmModal.title')"
+  [closeLabel]="i18n.t('common.close')"
+  (closed)="cancel()"
+>
+  <p class="text-sm leading-6 text-slate-700 dark:text-slate-300" data-testid="confirm-body">
+    {{ i18n.t(bodyKey(), bodyParams()) }}
+  </p>
+
+  <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+    <div class="flex items-baseline justify-between gap-3">
+      <span class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        {{ i18n.t('summary.totalLabel') }}
+      </span>
+      <span class="text-base font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+        {{ totalAmount() }}
+      </span>
+    </div>
+    <p class="mt-1.5 text-xs leading-5 text-slate-600 dark:text-slate-300">{{ i18n.t(hintKey()) }}</p>
+  </div>
+
+  <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button
+      type="button"
+      class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+      data-testid="confirm-cancel"
+      (click)="cancel()"
+    >
+      {{ i18n.t('confirmModal.cancel') }}
+    </button>
+    <button
+      type="button"
+      class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+      data-testid="confirm-submit"
+      (click)="confirm()"
+    >
+      {{ i18n.t('confirmModal.submit') }}
+    </button>
+  </div>
+</app-modal-dialog>
