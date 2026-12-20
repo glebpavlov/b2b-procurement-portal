@@ -5,6 +5,7 @@ import type { Express, NextFunction, Request, Response } from 'express';
 import { createHealthRouter } from './routes/health.routes.js';
 import { createInvoiceRouter } from './routes/invoice.routes.js';
 import { createOrderRouter } from './routes/order.routes.js';
+import { createCorsMiddleware } from './http/cors.middleware.js';
 import { createErrorHandler, notFoundHandler } from './http/error-handler.js';
 import type { OrderService } from './services/order.service.js';
 import type { InvoiceService } from './services/invoice.service.js';
@@ -47,6 +48,8 @@ export function createApp(options: AppOptions): Express {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
 
+  // EN: CORS is scoped to /api so static Angular assets stay same-origin only. | RU: CORS ограничен /api, чтобы статика Angular оставалась доступной только с того же источника.
+  app.use('/api', createCorsMiddleware());
   app.use('/api/health', createHealthRouter());
   app.use('/api/order/invoice', createInvoiceRouter(options.invoiceService));
   app.use('/api/order', createOrderRouter(options.orderService));

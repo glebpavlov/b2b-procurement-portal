@@ -51,8 +51,8 @@ export class OrderSummaryCardComponent {
   /** EN: Emitted when the customer opens the manager question dialog. / RU: Событие открытия диалога вопроса менеджеру. */
   readonly askManagerRequested = output<void>();
 
-  protected readonly invoiceDownloadUrl = this.orderApi.getInvoiceUrl();
-  protected readonly invoiceInlineUrl = this.orderApi.getInvoiceUrl(true);
+  protected readonly invoiceDownloadUrl = this.orderApi.invoiceDownloadUrl;
+  protected readonly invoiceInlineUrl = this.orderApi.invoiceInlineUrl;
   protected readonly canDownload = computed(() => canDownloadInvoice(this.order()));
   protected readonly canConfirm = computed(() =>
     canConfirmApproval(this.scenario(), this.order()),

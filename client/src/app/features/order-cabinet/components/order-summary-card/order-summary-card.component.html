@@ -46,7 +46,7 @@
     <div class="grid gap-2 sm:grid-cols-2">
       @if (canDownload()) {
         <a
-          [href]="invoiceDownloadUrl"
+          [href]="invoiceDownloadUrl()"
           class="inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors"
           [ngClass]="invoiceDownloadTone()"
           data-testid="invoice-download"
@@ -57,7 +57,7 @@
           {{ i18n.t('summary.invoiceDownload') }}
         </a>
         <a
-          [href]="invoiceInlineUrl"
+          [href]="invoiceInlineUrl()"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"

@@ -111,6 +111,12 @@ export interface OrderData {
 }
 
 /**
+ * EN: Base order snapshot loaded from the local training JSON before scenario transformation.
+ * RU: Базовый снимок заявки из локального учебного JSON до применения демо-сценария.
+ */
+export type OrderSourceData = Omit<OrderData, 'processingStatus'>;
+
+/**
  * EN: Computed metadata for UI rendering.
  * RU: Вычисляемые метаданные для отображения в интерфейсе.
  */

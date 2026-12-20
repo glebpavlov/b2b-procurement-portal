@@ -5,11 +5,13 @@
 Репозиторий организован как npm workspaces с двумя пакетами: `server/` (Express + TypeScript API) и `client/` (Angular 21, standalone-компоненты, Signals, Tailwind CSS).
 
 - **Репозиторий:** <https://github.com/glebpavlov/b2b-procurement-portal>
-- **Живое демо:** <https://cabinet.185-230-143-66.sslip.io:9443>
+- **Живое демо (GitHub Pages):** <https://glebpavlov.github.io/b2b-procurement-portal/>
+- **Full-stack API-демо (Docker, :9443):** <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ## Реализованные возможности
 
-- **Backend:** доменные типы, безопасная загрузка `data/order.json`, 4 демо-сценария, REST API, потоковая выдача PDF-счёта, раздача собранного Angular в production и SPA-fallback.
+- **Backend:** доменные типы, безопасная загрузка `data/order.json`, 4 демо-сценария, REST API, потоковая выдача PDF-счёта, раздача собранного Angular в production и SPA-fallback. CORS разрешает `GET`/`OPTIONS` с GitHub Pages и localhost.
+- **GitHub Pages:** статическая сборка с `base-href /b2b-procurement-portal/`; клиент сначала обращается к Docker API с таймаутом 2.5 с, а при недоступности прозрачно переходит на `assets/order.json` и `assets/invoice-demo.pdf` с теми же 4 сценариями.
 - **Интерфейс кабинета:** верхняя панель с номером заявки и копированием, переключатели языка `RU`/`EN` и темы, баннер об учебных данных, панель из 4 демо-сценариев, кнопка «Сбросить демо».
 - **Два контура статусов:** временная шкала обработки из 4 этапов и отдельный блок оплаты, а также блок «Что дальше» с указанием необходимого действия покупателя.
 - **Итог и счёт:** прогресс подбора, сумма только по оценённым позициям с пояснением, кнопки «Скачать счёт (PDF)» и «Открыть PDF» (недоступны без подобранных позиций), карточка плательщика с пометкой об учебных реквизитах.
@@ -34,6 +36,8 @@
 ├── Dockerfile                # multi-stage образ на node:22-alpine (build + production runtime)
 ├── docker-compose.yml        # публикация только на 127.0.0.1:3001 -> 3000
 ├── .dockerignore
+├── .github/workflows/
+│   └── deploy-pages.yml      # GitHub Actions: сборка и публикация клиента на GitHub Pages
 ├── data/                     # исходные учебные данные (order.json, invoice-demo.pdf и др.)
 ├── docs/ARCHITECTURE.md      # архитектура, статусная модель, Docker/Deployment guide
 ├── server/
@@ -50,10 +54,11 @@
 │   └── vitest.config.ts
 ├── client/
 │   ├── proxy.conf.json       # /api -> http://localhost:3000 в dev-режиме
+│   ├── public/assets/        # order.json и invoice-demo.pdf для GitHub Pages fallback
 │   ├── src/app/
 │   │   ├── app.ts            # корневая оболочка, рендерит OrderCabinetComponent
 │   │   ├── core/
-│   │   │   ├── api/          # OrderApiService (HttpClient)
+│   │   │   ├── api/          # OrderApiService, resolver окружения, локальные сценарии
 │   │   │   ├── models/       # типы ответа API и view-модели
 │   │   │   ├── i18n/         # локали ru/en, реестр локалей, TranslatePipe
 │   │   │   └── services/     # I18nService, ThemeService, ToastService
@@ -89,8 +94,9 @@ npm start
 
 ```bash
 npm run typecheck   # строгая проверка типов server + client
-npm test            # vitest server (33 теста) + vitest client (33 теста)
+npm test            # vitest server (37 тестов) + vitest client (38 тестов)
 npm run build       # tsc server + ng build client
+npm run build:gh-pages --workspace=client  # статическая сборка для GitHub Pages
 ```
 
 ## Корневые скрипты
@@ -102,6 +108,17 @@ npm run build       # tsc server + ng build client
 | `npm test` | Запускает тесты сервера и клиента |
 | `npm run typecheck` | Проверяет типы сервера, серверных тестов и клиента |
 | `npm start` | Запускает собранный сервер: API и статика Angular на одном порту (`PORT`, по умолчанию `3000`) |
+
+## GitHub Pages
+
+Статический клиент публикуется workflow `.github/workflows/deploy-pages.yml` при push в `main` (или вручную через `workflow_dispatch`). Сборка выполняется командой `npm run build:gh-pages --workspace=client`, использует `base-href /b2b-procurement-portal/`, а артефакт берётся из `client/dist/client/browser`.
+
+```bash
+npm run build:gh-pages --workspace=client
+# Результат: client/dist/client/browser
+```
+
+На `glebpavlov.github.io` клиент сначала запрашивает `https://cabinet.185-230-143-66.sslip.io:9443/api` с таймаутом 2.5 с. Если API недоступен или заблокирован, `OrderApiService` прозрачно переключается на `./assets/order.json` и применяет те же 4 сценария на клиенте; счёт скачивается и открывается из `./assets/invoice-demo.pdf`. На Docker/VPS и localhost клиент продолжает использовать относительный `/api`. Server CORS разрешает `GET`/`OPTIONS` с `https://glebpavlov.github.io` и localhost-источников.
 
 ## Запуск в Docker
 
@@ -185,13 +202,16 @@ docker compose down
 
 ## Тесты и качество
 
-- Сервер: 5 тестовых файлов, 33 теста — точные суммы и количество позиций во всех 4 сценариях, разделение статусов обработки и оплаты, неизменяемость исходных данных, ошибка `400` на неверный сценарий, заголовки и содержимое PDF (`%PDF-`, `Content-Length`, `attachment`/`inline`), безопасная загрузка и валидация JSON, конфигурация, SPA-fallback.
-- Клиент: 9 тестовых файлов, 33 теста — форматирование копеек в рубли без float-погрешностей, `I18nService` (переключение RU/EN, сохранение и восстановление из `localStorage`), `ThemeService` (класс `.dark`, сохранение, `prefers-color-scheme`), `ToastService` (автоскрытие и ручное закрытие), `TranslatePipe`, фильтрация и подсчёт позиций, `OrderApiService`, сценарии `App` и `OrderCabinetComponent`: загрузка/скелетон/ошибка/повтор, итог `131 786,00 ₽`, отсутствие `0 ₽` у ожидающей позиции, пустой фильтр и сброс, `just_received` без счёта, диалоги согласования и вопроса, «Сбросить демо», переключение языка и темы.
+- Сервер: 6 тестовых файлов, 37 тестов — точные суммы и количество позиций во всех 4 сценариях, разделение статусов обработки и оплаты, неизменяемость исходных данных, ошибка `400` на неверный сценарий, заголовки и содержимое PDF (`%PDF-`, `Content-Length`, `attachment`/`inline`), CORS для GitHub Pages/localhost и preflight `OPTIONS`, безопасная загрузка и валидация JSON, конфигурация, SPA-fallback.
+- Клиент: 11 тестовых файлов, 38 тестов — форматирование копеек в рубли без float-погрешностей, `I18nService` (переключение RU/EN, сохранение и восстановление из `localStorage`), `ThemeService` (класс `.dark`, сохранение, `prefers-color-scheme`), `ToastService` (автоскрытие и ручное закрытие), `TranslatePipe`, фильтрация и подсчёт позиций, resolver окружения API, статический fallback со всеми 4 сценариями, `OrderApiService` (remote API, таймаут/ошибка, локальный счёт), сценарии `App` и `OrderCabinetComponent`: загрузка/скелетон/ошибка/повтор, итог `131 786,00 ₽`, отсутствие `0 ₽` у ожидающей позиции, пустой фильтр и сброс, `just_received` без счёта, диалоги согласования и вопроса, «Сбросить демо», переключение языка и темы.
 - Во всех `tsconfig` включён `strict: true`; запрещены `any`, `@ts-ignore` и небезопасные касты. Публичные типы, сервисы, функции и маршруты сопровождаются двуязычным JSDoc (EN + RU).
 
 ## Публикация (production)
 
-Express в production сам раздаёт собранный Angular, поэтому нужен один процесс и один порт. Рекомендуемый вариант для Ubuntu 24.04 VPS — Docker Compose за host Nginx.
+Основное демо — статический клиент на GitHub Pages, full-stack API — Docker-контейнер на VPS. Express в production сам раздаёт собранный Angular, поэтому для Docker-варианта нужен один процесс и один порт. Рекомендуемый вариант для Ubuntu 24.04 VPS — Docker Compose за host Nginx.
+
+- **GitHub Pages:** <https://glebpavlov.github.io/b2b-procurement-portal/>
+- **Full-stack Docker API:** <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ### Вариант A. Ubuntu 24.04 VPS + Docker Compose + Nginx
 
@@ -223,7 +243,7 @@ server {
 7. В firewall оставить открытыми только `22/80/443`: порт `3001` привязан к `127.0.0.1` и наружу не публикуется. SPA-fallback и заголовки PDF уже реализованы в Express, отдельные правила Nginx для них не нужны.
 8. Обновление: `git pull && docker compose up -d --build`; логи: `docker compose logs -f`; остановка: `docker compose down`.
 
-Живое демо: <https://cabinet.185-230-143-66.sslip.io:9443>
+Full-stack API-демо (Docker): <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ### Вариант B. Node.js напрямую или PaaS
 
@@ -248,7 +268,7 @@ PORT=3000 npm start
 - Нет базы данных, аутентификации и прав доступа: сценарии формируются в памяти из `data/order.json`, состояние не сохраняется между запросами.
 - Демо-сценарий выбирается переключателем в интерфейсе (query-параметр `scenario`); подтверждение согласования и вопрос менеджеру в прототипе показывают тост и не изменяют данные на сервере. В `localStorage` сохраняются только выбранные язык и тема.
 - PDF-счёт — статический учебный файл; динамическая генерация счетов не реализована.
-- CI/CD-пайплайн в репозиторий пока не добавлен; контейнеризация (`Dockerfile` + `docker-compose.yml`) реализована.
+- GitHub Actions workflow публикует статический клиент на GitHub Pages; отдельный CI-пайплайн для тестов и серверной сборки пока не добавлен. Контейнеризация (`Dockerfile` + `docker-compose.yml`) реализована.
 
 ## Использование AI
 

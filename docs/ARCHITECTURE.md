@@ -3,7 +3,8 @@
 Документ описывает реализованные backend и Angular-клиент прототипа, статусную модель, контракт API, предложение по production-архитектуре и воспроизводимый сценарий публикации. / This document describes the implemented prototype backend and Angular client, the status model, the API contract, a production architecture proposal, and reproducible deployment steps.
 
 - **Репозиторий / Repository:** <https://github.com/glebpavlov/b2b-procurement-portal>
-- **Живое демо / Live demo:** <https://cabinet.185-230-143-66.sslip.io:9443>
+- **Живое демо (GitHub Pages) / Live demo (GitHub Pages):** <https://glebpavlov.github.io/b2b-procurement-portal/>
+- **Full-stack API-демо (Docker, :9443) / Full-stack API demo (Docker, :9443):** <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ## 1. Цели и границы
 
@@ -88,6 +89,8 @@ Domain (чистые функции и типы)
 - Копеечная арифметика: суммы хранятся как целые числа копеек; `lineTotalKopecks = unitPriceKopecks * quantity`, `totalKopecks = Σ lineTotalKopecks` только по `matched`-позициям.
 
 ## 4. Контракт API
+
+CORS: middleware `server/src/http/cors.middleware.ts` применяется к `/api/*` и разрешает `GET, OPTIONS` для origin `https://glebpavlov.github.io` и localhost-источников (`http(s)://localhost:<port>`, `http(s)://127.0.0.1:<port>`). Разрешённые заголовки — `Content-Type`; preflight `OPTIONS` получает `204`, ответы содержат `Access-Control-Allow-Origin` и `Vary: Origin`. Для остальных origin CORS-заголовки не выставляются.
 
 ### `GET /api/health`
 
@@ -176,12 +179,19 @@ Domain (чистые функции и типы)
 Клиент — Angular 21 standalone-компоненты с `ChangeDetectionStrategy.OnPush`, Signals и Tailwind CSS 4 (классовый `dark`-режим). Сборка использует `@angular/build`, тесты — `vitest` + `jsdom`.
 
 ```text
+client/public/assets/{order.json,invoice-demo.pdf} # встроенный fallback для GitHub Pages
 client/src/app/
 ├── app.ts / app.html                      # корневая оболочка → OrderCabinetComponent
 ├── app.config.ts                          # provideHttpClient()
 ├── core/
-│   ├── api/order-api.service.ts           # HttpClient, GET /api/order, URL счёта (attachment / inline)
-│   ├── models/order.models.ts             # строгие типы ответа API
+│   ├── api/
+│   │   ├── order-api.config.ts            # resolver окружения: GitHub Pages → Docker API, иначе /api
+│   │   ├── order-api.service.ts           # HttpClient, timeout 2.5 с, fallback, сигнальные URL счёта
+│   │   ├── local-order.service.ts         # загрузка ./assets/order.json для fallback
+│   │   ├── local-order.parser.ts          # строгая валидация встроенного JSON
+│   │   ├── local-scenario.registry.ts     # те же 4 сценария на клиенте
+│   │   └── local-order.transformer.ts     # чистые пересчёты итога и meta
+│   ├── models/order.models.ts             # строгие типы ответа API и OrderSourceData
 │   ├── models/order-view.models.ts        # view-модели: LoadState, фильтры, диалоги, тосты
 │   ├── i18n/
 │   │   ├── i18n.types.ts                  # Locale, TranslationKey, TranslationParams
@@ -218,6 +228,8 @@ client/src/app/
 
 Ключевые решения:
 
+- **API и fallback:** `resolveOrderApiEnvironment` определяет стратегию по `location.hostname`. На `glebpavlov.github.io` `OrderApiService` запрашивает `https://cabinet.185-230-143-66.sslip.io:9443/api/order` с `timeout` 2.5 с; при сетевой ошибке, CORS-блокировке или таймауте он переключает сигнал источника на `static`, загружает `./assets/order.json` через `LocalOrderService` и применяет `LOCAL_SCENARIO_DEFINITIONS` — те же 4 сценария и те же копеечные суммы, что на сервере. После перехода на static переключение сценариев идёт локально и мгновенно; ссылки счёта становятся `./assets/invoice-demo.pdf`. На Docker/VPS и localhost `apiBaseUrl` остаётся относительным `/api`, а счёт отдаётся через `/api/order/invoice` (`?inline=1`). `OrderSummaryCardComponent` читает сигнальные `invoiceDownloadUrl`/`invoiceInlineUrl`, поэтому ссылки обновляются при смене источника.
+- **Копии учебных данных:** `data/order.json` и `data/invoice-demo.pdf` продублированы в `client/public/assets/`, Angular копирует `public/**/*` в сборку; на GitHub Pages они доступны как `./assets/order.json` и `./assets/invoice-demo.pdf`.
 - **Два контура статусов:** `StatusOverviewComponent` строит шаги через `buildProcessingSteps`, а `PaymentStatusCardComponent` рендерит оплату отдельной карточкой с собственной цветовой шкалой (`unpaid` / `invoice_issued` / `paid`).
 - **Ожидающие позиции:** `OrderItemsComponent` показывает для `status === 'pending'` прочерк `—`, бейдж «Ожидает подбора» и подпись «Не включено в счёт»; цена `null` форматируется в `—`, поэтому позиция никогда не выглядит бесплатной. На ширине `< lg` вместо таблицы используются карточки, чтобы длинные русские названия переносились без горизонтального скролла на 375px.
 - **i18n:** `I18nService` хранит активную локаль в сигнале, сохраняет её в `localStorage` (`order-cabinet.locale`), обновляет `document.documentElement.lang`. `TranslationKey` выводится из словаря RU, поэтому неполный словарь EN не скомпилируется. Новый язык = файл словаря + запись в `LOCALE_REGISTRY` + код в `SUPPORTED_LOCALES`. Сырые названия товаров и реквизиты из `order.json` не переводятся; в EN-режиме выводится примечание о русскоязычном учебном каталоге.
@@ -254,7 +266,29 @@ curl -I http://localhost:3000/api/order/invoice
 
 Express раздаёт `client/dist/client/browser` (переопределяется `CLIENT_DIST_DIR`) и обрабатывает SPA-fallback: любой GET не к `/api/*` возвращает `index.html`. Если директории сборки клиента нет, статика не монтируется и некорневые маршруты получают JSON `404`.
 
-### 8.2. Docker / Docker Compose
+### 8.2. GitHub Pages
+
+Основное живое демо: <https://glebpavlov.github.io/b2b-procurement-portal/> — статический Angular-клиент, публикуемый workflow `.github/workflows/deploy-pages.yml` при push в `main` или вручную через `workflow_dispatch`.
+
+Workflow выполняет:
+
+1. `actions/checkout` и `actions/setup-node` с Node.js 22 и кэшем npm.
+2. `npm ci` в корне workspace.
+3. `npm run build:gh-pages --workspace=client` → `ng build --configuration production --base-href /b2b-procurement-portal/`.
+4. `actions/configure-pages`, `actions/upload-pages-artifact` с путём `client/dist/client/browser`.
+5. `actions/deploy-pages` в окружение `github-pages`.
+
+```bash
+npm run build:gh-pages --workspace=client
+# Проверка результата:
+ls client/dist/client/browser
+# index.html содержит <base href="/b2b-procurement-portal/">
+# assets/order.json и assets/invoice-demo.pdf скопированы из client/public/assets
+```
+
+На GitHub Pages клиент сначала обращается к `https://cabinet.185-230-143-66.sslip.io:9443/api` с таймаутом 2.5 с. Если API недоступен или заблокирован CORS/сетью, он прозрачно переходит на статические `./assets/order.json` и `./assets/invoice-demo.pdf` с теми же 4 сценариями и суммами. Server CORS разрешает `GET`/`OPTIONS` с `https://glebpavlov.github.io`. Docker/VPS и localhost продолжают использовать относительный `/api`, а Docker-образ по-прежнему раздаёт и API, и собранный Angular.
+
+### 8.3. Docker / Docker Compose
 
 В репозитории есть `.dockerignore`, multi-stage `Dockerfile` на `node:22-alpine` и `docker-compose.yml`.
 
@@ -273,7 +307,7 @@ docker compose logs -f
 docker compose down
 ```
 
-### 8.3. Переменные окружения
+### 8.4. Переменные окружения
 
 | Переменная | По умолчанию | Описание |
 | --- | --- | --- |
@@ -282,7 +316,7 @@ docker compose down
 | `CLIENT_DIST_DIR` | `<repo>/client/dist/client/browser` | Собранная статика Angular |
 | `INVOICE_FILENAME` | `invoice-demo.pdf` | Имя файла в `Content-Disposition` |
 
-### 8.4. Публикация на PaaS
+### 8.5. Публикация на PaaS
 
 1. Репозиторий на GitHub → новый Web Service (Render/Railway/Fly.io и т. п.).
 2. Node.js `>= 22.12`.
@@ -291,9 +325,9 @@ docker compose down
 5. Health Check Path: `/api/health`.
 6. Порт не задаётся вручную — платформа передаёт `PORT`; HTTPS-сертификат обеспечивает платформа.
 
-### 8.5. Ubuntu 24.04 VPS + Docker Compose + host Nginx + HTTPS
+### 8.6. Ubuntu 24.04 VPS + Docker Compose + host Nginx + HTTPS
 
-Целевая схема для домена `cabinet.185-230-143-66.sslip.io`: контейнер слушает только `127.0.0.1:3001` на хосте, Nginx принимает публичный трафик на `80/443` и проксирует его внутрь.
+Целевая схема для домена `cabinet.185-230-143-66.sslip.io` (в демо full-stack API опубликован на порту `9443`: <https://cabinet.185-230-143-66.sslip.io:9443>): контейнер слушает только `127.0.0.1:3001` на хосте, Nginx принимает публичный трафик на `80/443` (или `9443` в зависимости от конфигурации домена) и проксирует его внутрь.
 
 1. Установить Docker Engine с плагином Compose, Nginx и Certbot на Ubuntu 24.04.
 2. Клонировать репозиторий и запустить стек:
@@ -337,11 +371,12 @@ sudo certbot --nginx -d cabinet.185-230-143-66.sslip.io
 
 Без Docker процесс можно держать под `systemd` или `pm2` с `PORT=3000` и `NODE_ENV=production`, проксируя Nginx на `http://127.0.0.1:3000`.
 
-### 8.6. CI-проверки перед публикацией
+### 8.7. CI-проверки перед публикацией
 
 ```bash
 npm run typecheck
 npm test
 npm run build
+npm run build:gh-pages --workspace=client
 docker compose config
 ```
