@@ -5,7 +5,7 @@ A prototype customer cabinet for a trading company: the buyer can see their requ
 The repository uses npm workspaces with two packages: `server/` (Express + TypeScript API) and `client/` (Angular 21 standalone components, Signals, Tailwind CSS).
 
 - **Repository:** <https://github.com/glebpavlov/b2b-procurement-portal>
-- **Live demo:** <https://cabinet.185-230-143-66.sslip.io>
+- **Live demo:** <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ## Implemented features
 
@@ -223,7 +223,7 @@ server {
 7. Keep only `22/80/443` open in the firewall: port `3001` binds to `127.0.0.1` and is not published externally. SPA fallback and PDF headers are handled by Express, so no extra Nginx rules are needed.
 8. Update with `git pull && docker compose up -d --build`; tail logs with `docker compose logs -f`; stop with `docker compose down`.
 
-Live demo: <https://cabinet.185-230-143-66.sslip.io>
+Live demo: <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ### Option B. Node.js directly or PaaS
 

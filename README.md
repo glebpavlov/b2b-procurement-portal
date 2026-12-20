@@ -5,7 +5,7 @@
 Репозиторий организован как npm workspaces с двумя пакетами: `server/` (Express + TypeScript API) и `client/` (Angular 21, standalone-компоненты, Signals, Tailwind CSS).
 
 - **Репозиторий:** <https://github.com/glebpavlov/b2b-procurement-portal>
-- **Живое демо:** <https://cabinet.185-230-143-66.sslip.io>
+- **Живое демо:** <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ## Реализованные возможности
 
@@ -223,7 +223,7 @@ server {
 7. В firewall оставить открытыми только `22/80/443`: порт `3001` привязан к `127.0.0.1` и наружу не публикуется. SPA-fallback и заголовки PDF уже реализованы в Express, отдельные правила Nginx для них не нужны.
 8. Обновление: `git pull && docker compose up -d --build`; логи: `docker compose logs -f`; остановка: `docker compose down`.
 
-Живое демо: <https://cabinet.185-230-143-66.sslip.io>
+Живое демо: <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ### Вариант B. Node.js напрямую или PaaS
 

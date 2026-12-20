@@ -3,7 +3,7 @@
 Документ описывает реализованные backend и Angular-клиент прототипа, статусную модель, контракт API, предложение по production-архитектуре и воспроизводимый сценарий публикации. / This document describes the implemented prototype backend and Angular client, the status model, the API contract, a production architecture proposal, and reproducible deployment steps.
 
 - **Репозиторий / Repository:** <https://github.com/glebpavlov/b2b-procurement-portal>
-- **Живое демо / Live demo:** <https://cabinet.185-230-143-66.sslip.io>
+- **Живое демо / Live demo:** <https://cabinet.185-230-143-66.sslip.io:9443>
 
 ## 1. Цели и границы
 
