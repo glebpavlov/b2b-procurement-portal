@@ -1,0 +1,63 @@
+/* EN: Explicit CSS hover/focus/active states for the demo scenario buttons. | RU: Явные CSS-состояния hover/focus/active для кнопок демо-сценариев. */
+.scenario-button {
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+/* EN: Non-selected buttons lift slightly and gain a soft surface on hover. | RU: Неактивные кнопки слегка приподнимаются и получают мягкую подложку при наведении. */
+.scenario-button--inactive:not(:disabled):hover {
+  border-color: var(--color-slate-300);
+  background-color: var(--color-slate-50);
+  box-shadow: 0 6px 16px -10px rgb(15 23 42 / 0.35);
+  transform: translateY(-1px);
+}
+
+/* EN: Dark theme hover uses a muted slate surface. | RU: Hover в тёмной теме использует приглушённую slate-подложку. */
+:host-context(.dark) .scenario-button--inactive:not(:disabled):hover {
+  border-color: var(--color-slate-700);
+  background-color: color-mix(in oklch, var(--color-slate-800) 70%, transparent);
+}
+
+/* EN: The selected button stays high-contrast but still reacts to hover. | RU: Выбранная кнопка сохраняет контраст, но тоже реагирует на наведение. */
+.scenario-button--active:not(:disabled):hover {
+  border-color: var(--color-slate-800);
+  background-color: var(--color-slate-800);
+  box-shadow: 0 8px 18px -10px rgb(15 23 42 / 0.55);
+  transform: translateY(-1px);
+}
+
+:host-context(.dark) .scenario-button--active:not(:disabled):hover {
+  border-color: var(--color-slate-200);
+  background-color: var(--color-slate-200);
+}
+
+/* EN: Pressed state returns the button to its original position. | RU: Нажатое состояние возвращает кнопку на место. */
+.scenario-button:not(:disabled):active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+/* EN: Keyboard focus remains visible without relying on browser defaults. | RU: Клавиатурный фокус остаётся заметным без стандартного outline браузера. */
+.scenario-button:focus-visible {
+  outline: 2px solid var(--color-slate-900);
+  outline-offset: 2px;
+}
+
+:host-context(.dark) .scenario-button:focus-visible {
+  outline-color: var(--color-slate-100);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scenario-button {
+    transition: none;
+  }
+
+  .scenario-button:not(:disabled):hover,
+  .scenario-button:not(:disabled):active {
+    transform: none;
+  }
+}

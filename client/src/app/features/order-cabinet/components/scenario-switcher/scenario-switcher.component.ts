@@ -14,6 +14,7 @@ import { SCENARIO_PRESENTATION } from '../../../../shared/utils/status-presentat
   selector: 'app-scenario-switcher',
   imports: [NgClass],
   templateUrl: './scenario-switcher.component.html',
+  styleUrl: './scenario-switcher.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScenarioSwitcherComponent {
@@ -43,12 +44,13 @@ export class ScenarioSwitcherComponent {
   }
 
   protected buttonClasses(scenario: DemoScenarioId): string {
+    // EN: Shared layout utilities stay in Tailwind; colors and hover transitions live in the component CSS. | RU: Общие layout-утилиты остаются в Tailwind; цвета и hover-переходы вынесены в CSS компонента.
     const base =
-      'flex h-full w-full flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+      'scenario-button flex h-full w-full flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-60';
     if (scenario === this.activeScenario()) {
-      return `${base} border-slate-900 bg-slate-900 text-white shadow-sm dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900`;
+      return `${base} scenario-button--active border-slate-900 bg-slate-900 text-white shadow-sm dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900`;
     }
-    return `${base} border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-700 dark:hover:bg-slate-800/70`;
+    return `${base} scenario-button--inactive border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100`;
   }
 
   protected activeDescriptionClasses(scenario: DemoScenarioId): string {
